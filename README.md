@@ -11,9 +11,21 @@ Prova de conceito em paralelo ao projeto Laravel/Filament (`../AMpratas`).
 
 ```bash
 cd ~/Documents/AMpratas-wp
+cp -n .env.example .env   # se ainda não tiver .env
 docker compose up -d
-# o container wpcli roda o bootstrap (instala WP, Woo, tema, produtos)
+# o container wpcli roda o bootstrap (tema, WooCommerce, etc.)
 docker compose logs -f wpcli
+# fotos dos produtos (biblioteca de mídia)
+sh scripts/restore-uploads.sh
+```
+
+Na **primeira** subida o MySQL importa sozinho `docker/ampratas_wp.sql`.  
+Se o volume `db_data` já existir e você quiser forçar o dump de novo:
+
+```bash
+docker compose down -v
+docker compose up -d
+sh scripts/restore-uploads.sh
 ```
 
 ## Acessos
@@ -22,7 +34,16 @@ docker compose logs -f wpcli
 - **Admin WP:** http://localhost:8091/wp-admin
   - user: `admin`
   - senha: `ampratas123`
-- **MySQL:** `127.0.0.1:3312`
+- **MySQL:** `127.0.0.1:3312` (`ampratas` / `ampratas`)
+
+## Arquivos para enviar a outra máquina
+
+| Arquivo | O que é |
+|---------|---------|
+| `docker/ampratas_wp.sql` | Dump do banco (8 produtos, categorias, configs) |
+| `docker/uploads.tar.gz` | Fotos da biblioteca de mídia do WooCommerce |
+
+Envie a pasta do projeto **sem** o `.env` (use `.env.example`). As URLs do dump apontam para `http://localhost:8091`.
 
 ## Pagamento
 
