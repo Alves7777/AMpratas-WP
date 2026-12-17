@@ -11,7 +11,7 @@ if (! defined('ABSPATH')) {
  *
  * O SMTP vem das variáveis de ambiente do container (MAIL_HOST, MAIL_PORT, MAIL_USERNAME,
  * MAIL_PASSWORD, MAIL_FROM_ADDRESS, MAIL_FROM_NAME), definidas no .env do projeto.
- * Em desenvolvimento aponte para o Mailtrap Sandbox; em produção, para o SMTP real.
+ * Em produção use SMTP real. Mailtrap e comprador de teste ficam na branch develop.
  */
 function ampratas_mail_env(string $key, string $default = ''): string
 {

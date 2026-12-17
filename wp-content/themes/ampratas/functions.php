@@ -7,7 +7,6 @@ if (! defined('ABSPATH')) {
 }
 
 require_once get_template_directory().'/inc/mail.php';
-require_once get_template_directory().'/inc/mercadopago-test.php';
 
 add_action('after_setup_theme', static function (): void {
     add_theme_support('title-tag');
@@ -258,7 +257,7 @@ if (class_exists('WooCommerce')) {
     add_action('woocommerce_init', static function (): void {
         if (! is_array(get_option('woocommerce_ampratas_settings', null))) {
             update_option('woocommerce_ampratas_settings', [
-                'enabled' => 'yes',
+                'enabled' => 'no',
                 'title' => 'Pix, cartão ou boleto',
                 'description' => 'Pagamento seguro processado pela API da loja.',
                 'mode' => 'demo',

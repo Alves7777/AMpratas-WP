@@ -34,7 +34,7 @@ class WC_Gateway_AMPratas extends WC_Payment_Gateway
                 'title' => 'Ativar',
                 'type' => 'checkbox',
                 'label' => 'Mostrar AMpratas no checkout',
-                'default' => 'yes',
+                'default' => 'no',
             ],
             'title' => [
                 'title' => 'Título no checkout',
