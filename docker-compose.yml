@@ -47,6 +47,7 @@ services:
     volumes:
       - wp_data:/var/www/html
       - ./wp-content/themes/ampratas:/var/www/html/wp-content/themes/ampratas
+      - ./wp-content/mu-plugins:/var/www/html/wp-content/mu-plugins
       - ./scripts:/scripts:ro
     depends_on:
       db:
@@ -73,6 +74,7 @@ services:
     volumes:
       - wp_data:/var/www/html
       - ./wp-content/themes/ampratas:/var/www/html/wp-content/themes/ampratas
+      - ./wp-content/mu-plugins:/var/www/html/wp-content/mu-plugins
       - ./scripts:/scripts:ro
     depends_on:
       wordpress:
