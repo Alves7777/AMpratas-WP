@@ -40,9 +40,11 @@ services:
       MAIL_FROM_ADDRESS: ${MAIL_FROM_ADDRESS:-contato@ampratas.com}
       MAIL_FROM_NAME: ${MAIL_FROM_NAME:-AMpratas}
       MERCADOPAGO_TEST_PAYER_EMAIL: ${MERCADOPAGO_TEST_PAYER_EMAIL:-}
+      WP_HOME: ${WP_HOME:-http://localhost:8091}
+      WP_SITEURL: ${WP_SITEURL:-http://localhost:8091}
       WORDPRESS_CONFIG_EXTRA: |
-        define('WP_HOME', 'http://localhost:8091');
-        define('WP_SITEURL', 'http://localhost:8091');
+        define('WP_HOME', getenv('WP_HOME') ?: 'http://localhost:8091');
+        define('WP_SITEURL', getenv('WP_SITEURL') ?: 'http://localhost:8091');
         define('FS_METHOD', 'direct');
     volumes:
       - wp_data:/var/www/html

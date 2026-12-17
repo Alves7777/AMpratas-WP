@@ -1,68 +1,61 @@
-# AMpratas — WordPress + WooCommerce (paralelo)
+# AMpratas — WordPress + WooCommerce (`develop`)
 
-Prova de conceito em paralelo ao projeto Laravel/Filament (`../AMpratas`).
+Branch de **desenvolvimento e teste**. A branch `main` é a configuração de produção.
 
 | Projeto | Stack | Porta |
 |---------|-------|-------|
 | `AMpratas` | Laravel + Filament | http://localhost:8090 |
 | `AMpratas-wp` | WordPress + WooCommerce | http://localhost:8091 |
 
-## Subir
+## Subir (local)
 
 ```bash
 cd ~/Documents/AMpratas-wp
-cp -n .env.example .env   # se ainda não tiver .env
+git checkout develop
+cp -n .env.example .env   # preencha MAIL_* e MERCADOPAGO_TEST_PAYER_EMAIL
 docker compose up -d
-# o container wpcli roda o bootstrap (tema, WooCommerce, etc.)
 docker compose logs -f wpcli
-# fotos dos produtos (biblioteca de mídia)
 sh scripts/restore-uploads.sh
 ```
 
-Na **primeira** subida o MySQL importa sozinho `docker/ampratas_wp.sql`.  
-Se o volume `db_data` já existir e você quiser forçar o dump de novo:
-
-```bash
-docker compose down -v
-docker compose up -d
-sh scripts/restore-uploads.sh
-```
+Na **primeira** subida o MySQL importa `docker/ampratas_wp.sql`.  
+Para forçar o dump de novo: `docker compose down -v && docker compose up -d`.
 
 ## Acessos
 
 - **Loja:** http://localhost:8091
-- **Admin WP:** http://localhost:8091/wp-admin
-  - user: `admin`
-  - senha: `ampratas123`
+- **Admin WP:** http://localhost:8091/wp-admin — `admin` / `ampratas123`
 - **MySQL:** `127.0.0.1:3312` (`ampratas` / `ampratas`)
 
-## Arquivos para enviar a outra máquina
+## Teste de pagamento (Mercado Pago)
 
-| Arquivo | O que é |
-|---------|---------|
-| `docker/ampratas_wp.sql` | Dump do banco (8 produtos, categorias, configs) |
-| `docker/uploads.tar.gz` | Fotos da biblioteca de mídia do WooCommerce |
+Credenciais do vendedor de teste vêm do projeto Laravel (`../AMpratas/.env`) e são gravadas no plugin.
 
-Envie a pasta do projeto **sem** o `.env` (use `.env.example`). As URLs do dump apontam para `http://localhost:8091`.
+O que esta branch adiciona para o teste funcionar:
 
-## Pagamento
+| Arquivo | Função |
+|---------|--------|
+| `inc/mercadopago-test.php` | Troca o e-mail do comprador pelo `MERCADOPAGO_TEST_PAYER_EMAIL` na preferência |
+| `mu-plugins/ampratas-mercadopago-test-seller.php` | Marca `_test_user_v1` para o plugin **não** enviar `sponsor_id` |
+| `mu-plugins/ampratas-public-url.php` | Reescreve URLs quando a loja é aberta via ngrok/Cloudflare |
 
-O checkout já tem o gateway **AMpratas — Pagamentos** (WooCommerce → Pagamentos).
+Passos resumidos:
 
-- **Demonstração** (padrão): o pedido é gravado como aguardando e nada é cobrado.
-- **Produção:** informe a URL do POST, a chave secreta e o segredo do webhook. O formato do JSON e a leitura da resposta ficam em `wp-content/themes/ampratas/inc/gateway/class-ampratas-payment-client.php`.
-- Webhook: `POST /wp-json/ampratas/v1/payments/webhook` com header `X-AMPratas-Signature` (HMAC-SHA256 do corpo).
+1. Preencher `MERCADOPAGO_TEST_PAYER_EMAIL` no `.env` com o e-mail `@testuser.com`.
+2. No plugin, modo de teste **desligado** (usar `init_point` / www, não sandbox).
+3. Expor a loja com ngrok e gravar o domínio em `_mp_custom_domain` no WordPress.
+4. Pagar logado na conta de teste, com **Saldo em conta** ou cartão de teste.
+5. Conferir se o pedido vai para **Processando**.
+
+Sem a marca de usuário de teste, o plugin manda `sponsor_id` e o Mercado Pago recusa o pagamento do comprador de teste.
+
+## Pagamento no checkout
+
+- **Mercado Pago (oficial):** meio de cobrança real do teste.
+- **AMpratas — Pagamentos:** gateway próprio em modo demonstração (grava o pedido, não cobra). Desative em produção.
 
 ## O que vem pronto
 
-- Tema `ampratas` (visual alinhado à marca)
-- WooCommerce ativado
-- Categorias (Alianças, Anéis, Colares…)
-- Produtos demo com fotos da marca
-
-## Comparar com o Laravel
-
-- Laravel (`8090`): admin Filament custom + arquitetura limpa + MinIO
-- WordPress (`8091`): admin nativo Woo + plugins de pagamento/frete prontos
-
-Os dois rodam ao mesmo tempo para você decidir o caminho.
+- Tema `ampratas`
+- WooCommerce + categorias + produtos demo
+- SMTP via Mailtrap (`MAIL_*` no `.env`)
